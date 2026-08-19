@@ -139,7 +139,7 @@ export default function SurveyViewer({ surveys, responses, onResponsesChange }) 
         {selectedSurvey.questions.map((q, index) => (
           <div className="glass-card viewer-question" key={q.id}>
             <h3>
-              <span style={{ color: 'var(--nebula-purple-light)', fontFamily: 'var(--font-display)', fontSize: '0.8rem' }}>
+              <span style={{ color: 'var(--green-primary)', fontFamily: 'var(--font-display)', fontSize: '0.85rem', marginRight: '0.4rem' }}>
                 P{index + 1}
               </span>
               {q.text || 'Pregunta sin texto'}

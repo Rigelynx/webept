@@ -1,248 +1,343 @@
-import { useEffect, useRef, useState } from 'react';
-import EditableText from './EditableText';
-import heroImg from '../assets/hero-product.png';
-import aboutImg from '../assets/about-cosmic.png';
-import surveyImg from '../assets/survey-banner.png';
+import heroImgDefault from '../assets/hero-product.png';
 
-const DEFAULT_CONTENT = {
-  heroTitle: 'Explora el Universo EPT',
-  heroSubtitle: 'Una plataforma pensada para entender lo que la gente realmente piensa. Crea encuestas, recopila datos y toma mejores decisiones.',
-  heroBadge: 'Versión 2026',
-  feat1Title: 'Diseño Intuitivo',
-  feat1Desc: 'No necesitas ser experto. La interfaz está diseñada para que cualquier persona pueda crear encuestas profesionales en minutos.',
-  feat2Title: 'Resultados al Instante',
-  feat2Desc: 'Visualiza las respuestas en tiempo real con gráficos claros. Sin esperas, sin complicaciones.',
-  feat3Title: 'Datos Seguros',
-  feat3Desc: 'Toda la información se almacena localmente en tu navegador. Tú tienes el control total de tus datos.',
-  aboutTitle: '¿Qué es EPT?',
-  aboutText: 'EPT nació como un proyecto para facilitar la recopilación de opiniones de manera rápida y visual. Ya sea para un proyecto escolar, una investigación de mercado o una simple votación, EPT te da las herramientas para hacerlo bien.',
-  ctaTitle: 'Tu opinión importa',
-  ctaText: 'Participa en las encuestas activas y ayudanos a construir algo mejor. Solo toma un par de minutos.',
-  stat1: '100+',
-  stat1Label: 'Encuestas creadas',
-  stat2: '500+',
-  stat2Label: 'Respuestas recopiladas',
-  stat3: '99%',
-  stat3Label: 'Satisfacción',
-  testimonial1: 'Muy fácil de usar. Pude crear mi encuesta para el proyecto en menos de 5 minutos.',
-  testimonial1Author: 'Carlos M.',
-  testimonial1Role: 'Estudiante',
-  testimonial2: 'Me impresionó lo bien que se ven los resultados. Los gráficos son súper claros.',
-  testimonial2Author: 'Ana R.',
-  testimonial2Role: 'Investigadora',
-  testimonial3: 'La sección de IA es un plus increíble. Puedes analizar respuestas con cualquier modelo.',
-  testimonial3Author: 'Diego L.',
-  testimonial3Role: 'Emprendedor',
-};
+export default function LandingPage({
+  productContent,
+  ingredientsList,
+  evolutionStages,
+  labExperiments,
+  galleryPhotos,
+  teamMembers,
+  onNavigate,
+  onNavigateSection,
+}) {
+  const p = productContent || {};
+  const visibleIngredients = (ingredientsList || [])
+    .filter((i) => i.visible !== false)
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
 
-/* Hook para detectar cuando un elemento entra en pantalla */
-function useInView(threshold = 0.15) {
-  const ref = useRef(null);
-  const [inView, setInView] = useState(false);
+  const visibleTeam = (teamMembers || []).filter((m) => m.visible !== false);
+  const visibleGallery = (galleryPhotos || []).filter((g) => g.public !== false);
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setInView(true); },
-      { threshold }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [threshold]);
-
-  return [ref, inView];
-}
-
-function AnimatedCounter({ target, suffix = '' }) {
-  const [count, setCount] = useState(0);
-  const ref = useRef(null);
-  const started = useRef(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && !started.current) {
-        started.current = true;
-        const num = parseInt(target.replace(/\D/g, ''), 10) || 0;
-        const duration = 2000;
-        const steps = 60;
-        const increment = num / steps;
-        let current = 0;
-        const timer = setInterval(() => {
-          current += increment;
-          if (current >= num) {
-            setCount(num);
-            clearInterval(timer);
-          } else {
-            setCount(Math.floor(current));
-          }
-        }, duration / steps);
-      }
-    }, { threshold: 0.3 });
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [target]);
-
-  return <span ref={ref}>{count}{suffix}</span>;
-}
-
-export default function LandingPage({ editMode, content, onContentChange, onNavigate }) {
-  const c = { ...DEFAULT_CONTENT, ...content };
-  const update = (key) => (val) => onContentChange({ ...c, [key]: val });
-
-  const [featRef, featInView] = useInView();
-  const [aboutRef, aboutInView] = useInView();
-  const [statsRef, statsInView] = useInView();
-  const [testRef, testInView] = useInView();
-  const [ctaRef, ctaInView] = useInView();
+  const heroImageSrc = p.heroImage || heroImgDefault;
+  const productImageSrc = p.productImage || heroImageSrc;
 
   return (
     <div className="page-content">
-      {/* ===== HERO ===== */}
+      {/* ===== HERO SECTION ===== */}
       <section className="hero-section" id="hero">
         <div className="hero-inner">
           <div className="hero-badge-pill">
             <span className="badge-dot" />
-            <EditableText tag="span" value={c.heroBadge} onChange={update('heroBadge')} editMode={editMode} />
+            <span>{p.heroBadge || 'Crea y Emprende 2026'}</span>
           </div>
-          <EditableText tag="h1" className="hero-title" value={c.heroTitle} onChange={update('heroTitle')} editMode={editMode} />
-          <EditableText tag="p" className="hero-subtitle" value={c.heroSubtitle} onChange={update('heroSubtitle')} editMode={editMode} multiline />
-          <img src={heroImg} alt="EPT Producto" className="hero-image" loading="lazy" />
+
+          <h1 className="hero-title">
+            {p.heroTitle || 'INMUNOGUMMIS'}
+          </h1>
+
+          <p className="hero-subtitle">
+            {p.heroSubtitle || 'Gomitas que nacen de nuestra idea y mejoran con la tuya.'}
+          </p>
+
+          <p style={{ maxWidth: '620px', color: 'var(--text-muted)', marginBottom: '1.75rem', fontSize: '0.98rem' }}>
+            {p.heroDesc || 'Emprendimiento escolar desarrollado por el equipo TON — Águila de los Andes de la IES San Román / José Ignacio Miranda (Juliaca). Nutrición natural, vitalidad y co-creación comunitaria.'}
+          </p>
+
           <div className="hero-buttons">
-            <button className="btn btn-primary" onClick={() => onNavigate('builder')}>
-              Crear Encuesta
+            <button
+              className="btn btn-primary"
+              onClick={() => onNavigateSection('producto')}
+            >
+              Conoce el producto
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </button>
-            <button className="btn btn-secondary" onClick={() => onNavigate('viewer')}>
-              Responder Encuesta
+
+            <button
+              className="btn btn-amber"
+              onClick={() => onNavigate('open')}
+            >
+              💡 Participa en INMUNOGUMMIS OPEN
             </button>
+          </div>
+
+          <div className="hero-image-card">
+            <img
+              src={heroImageSrc}
+              alt="Frasco INMUNOGUMMIS"
+              className="hero-image"
+              loading="lazy"
+            />
+            <div className="hero-image-caption">
+              <span>🌿 100% Insumos Naturales Andinos</span>
+              <span>🍬 Presentación: {p.presentation || 'Frasco de 60 gomitas'}</span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ===== FEATURES ===== */}
-      <section className={`features-section section-reveal ${featInView ? 'revealed' : ''}`} id="features" ref={featRef}>
-        <h2 className="section-title">¿Por qué EPT?</h2>
-        <p className="section-subtitle">Herramientas simples para obtener respuestas reales</p>
-        <div className="features-grid">
-          {[
-            { icon: (
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--nebula-purple-light)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 12h6"/><path d="M12 9v6"/>
-              </svg>
-            ), titleKey: 'feat1Title', descKey: 'feat1Desc' },
-            { icon: (
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--stellar-cyan)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-              </svg>
-            ), titleKey: 'feat2Title', descKey: 'feat2Desc' },
-            { icon: (
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--nebula-pink-light)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-              </svg>
-            ), titleKey: 'feat3Title', descKey: 'feat3Desc' },
-          ].map((feat, i) => (
-            <div className={`glass-card feature-card stagger-item stagger-${i + 1}`} key={i}>
-              <div className="feature-icon-wrapper">{feat.icon}</div>
-              <EditableText tag="h3" className="feature-title" value={c[feat.titleKey]} onChange={update(feat.titleKey)} editMode={editMode} />
-              <EditableText tag="p" className="feature-desc" value={c[feat.descKey]} onChange={update(feat.descKey)} editMode={editMode} multiline />
+      {/* ===== VALUE PROPOSITION ("¿Por qué INMUNOGUMMIS?") ===== */}
+      <section className="section-reveal revealed" style={{ marginTop: '4rem' }}>
+        <div className="section-header">
+          <span className="section-badge">Propuesta de Valor</span>
+          <h2 className="section-title">{p.valuePropTitle || '¿Por qué INMUNOGUMMIS?'}</h2>
+          <p className="section-subtitle">
+            {p.valuePropSubtitle || 'Diseñado para brindar bienestar y vitalidad de manera práctica, accesible y deliciosa.'}
+          </p>
+        </div>
+
+        <div className="value-grid">
+          <div className="value-card">
+            <div className="value-icon">🍊</div>
+            <h3 className="value-title">Formato Práctico y Agradable</h3>
+            <p className="value-desc">
+              Gomitas masticables suaves con sabor frutal natural, ideales para consumir en cualquier momento del día sin complicaciones.
+            </p>
+          </div>
+
+          <div className="value-card">
+            <div className="value-icon amber">🍯</div>
+            <h3 className="value-title">Insumos Naturales Seleccionados</h3>
+            <p className="value-desc">
+              Elaboradas con miel pura de abeja, propóleo, jengibre, limón, eucalipto y vitamina C, valorando las tradiciones saludables de nuestra región.
+            </p>
+          </div>
+
+          <div className="value-card">
+            <div className="value-icon orange">🔓</div>
+            <h3 className="value-title">Evolución con la Comunidad</h3>
+            <p className="value-desc">
+              No es un producto cerrado. A través de <strong>INMUNOGUMMIS OPEN</strong> y encuestas, tú propones nuevos sabores y mejoras reales.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== PRODUCT SECTION ===== */}
+      <section className="product-section" id="producto">
+        <div className="product-container">
+          <div className="product-gallery">
+            <img
+              src={productImageSrc}
+              alt="Frasco de 60 gomitas INMUNOGUMMIS"
+              className="product-main-img"
+            />
+            <div className="product-badges-row">
+              <span className="product-pill">🍯 Miel pura</span>
+              <span className="product-pill">🍊 Vitamina C</span>
+              <span className="product-pill">🐝 Propóleo</span>
+              <span className="product-pill">🌿 Eucalipto</span>
+            </div>
+          </div>
+
+          <div className="product-details">
+            <span className="section-badge" style={{ margin: 0 }}>Ficha del Producto</span>
+            <h2 className="product-title">{p.productName || 'INMUNOGUMMIS'}</h2>
+            
+            <div className="product-presentation">
+              📦 {p.presentation || 'Frasco de 60 gomitas'}
+            </div>
+
+            <p className="product-desc">
+              {p.productDesc || 'Gomitas nutritivas formuladas responsablemente como iniciativa escolar. Brindan energía, frescura y vitalidad para acompañar tus actividades cotidianas.'}
+            </p>
+
+            <ul className="product-specs-list">
+              <li><span className="check">✓</span> <strong>Presentación:</strong> Frasco sellado con 60 unidades.</li>
+              <li><span className="check">✓</span> <strong>Sabor:</strong> Equilibrio cítrico-dulce con toque aromático natural.</li>
+              <li><span className="check">✓</span> <strong>Consumo sugerido:</strong> 1 a 2 gomitas diarias como complemento nutritivo.</li>
+              <li><span className="check">✓</span> <strong>Enfoque responsable:</strong> Alimento nutritivo artesanal, no medicamento.</li>
+            </ul>
+
+            <div style={{ marginTop: '1rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <button className="btn btn-primary" onClick={() => onNavigate('surveys')}>
+                📊 Opina sobre el producto
+              </button>
+              <button className="btn btn-secondary" onClick={() => onNavigate('open')}>
+                💡 Proponer nueva versión
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== INGREDIENTS SECTION ===== */}
+      <section className="section-reveal revealed" id="ingredientes">
+        <div className="section-header">
+          <span className="section-badge">Naturaleza & Sabor</span>
+          <h2 className="section-title">Nuestros Ingredientes</h2>
+          <p className="section-subtitle">
+            Cada insumo cumple una función específica dentro de la receta de INMUNOGUMMIS.
+          </p>
+        </div>
+
+        <div className="ingredients-grid">
+          {visibleIngredients.map((ing) => (
+            <div className="ingredient-card" key={ing.id}>
+              <div className="ingredient-header">
+                <span className="ingredient-emoji">{ing.emoji || '🌿'}</span>
+                <div>
+                  <h3 className="ingredient-name">{ing.name}</h3>
+                </div>
+              </div>
+              <p className="ingredient-desc">{ing.desc}</p>
+              <div className="ingredient-role">{ing.role}</div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* ===== STATS ===== */}
-      <section className={`stats-section section-reveal ${statsInView ? 'revealed' : ''}`} ref={statsRef}>
-        <div className="stats-grid">
-          {[
-            { key: 'stat1', labelKey: 'stat1Label', suffix: '+' },
-            { key: 'stat2', labelKey: 'stat2Label', suffix: '+' },
-            { key: 'stat3', labelKey: 'stat3Label', suffix: '%' },
-          ].map((stat, i) => (
-            <div className="stat-item" key={i}>
-              <div className="stat-number">
-                {editMode ? (
-                  <EditableText tag="span" value={c[stat.key]} onChange={update(stat.key)} editMode={editMode} />
+      {/* ===== EVOLUTION TIMELINE SECTION ===== */}
+      <section className="section-reveal revealed" id="proceso">
+        <div className="section-header">
+          <span className="section-badge">Trayectoria</span>
+          <h2 className="section-title">Así ha evolucionado INMUNOGUMMIS</h2>
+          <p className="section-subtitle">
+            Del salón de clases a un prototipo validado por encuestas reales de la comunidad.
+          </p>
+        </div>
+
+        <div className="timeline-wrapper">
+          {(evolutionStages || []).map((step) => (
+            <div
+              className={`timeline-item ${step.status === 'current' ? 'active' : ''}`}
+              key={step.id}
+            >
+              <div className="timeline-dot" />
+              <div className="timeline-card">
+                <span style={{ fontSize: '0.78rem', fontWeight: '700', color: 'var(--honey-primary)' }}>
+                  {step.date}
+                </span>
+                <h3 className="timeline-title">{step.title}</h3>
+                <p className="timeline-desc">{step.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ===== INMUNOGUMMIS LAB SECTION ===== */}
+      <section className="section-reveal revealed">
+        <div className="section-header">
+          <span className="section-badge">Innovación Continua</span>
+          <h2 className="section-title">INMUNOGUMMIS LAB</h2>
+          <p className="section-subtitle">
+            Pruebas, formulaciones experimentales y próximos pasos de desarrollo.
+          </p>
+        </div>
+
+        <div className="lab-grid">
+          {(labExperiments || []).map((lab) => (
+            <div className="lab-card" key={lab.id}>
+              <span className="lab-badge">{lab.badge}</span>
+              <h3 style={{ fontSize: '1.15rem', color: 'var(--text-main)' }}>{lab.title}</h3>
+              <p style={{ fontSize: '0.92rem', color: 'var(--text-muted)', lineHeight: '1.5' }}>
+                {lab.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ===== REAL GALLERY SECTION ===== */}
+      {visibleGallery.length > 0 && (
+        <section className="section-reveal revealed" id="galeria">
+          <div className="section-header">
+            <span className="section-badge">Registro Visual</span>
+            <h2 className="section-title">Galería del Proyecto</h2>
+            <p className="section-subtitle">
+              Fotografías del proceso de elaboración, pruebas de moldeado y trabajo en equipo.
+            </p>
+          </div>
+
+          <div className="gallery-grid">
+            {visibleGallery.map((img) => (
+              <div className="gallery-card" key={img.id}>
+                {img.src ? (
+                  <img src={img.src} alt={img.title} className="gallery-img" loading="lazy" />
                 ) : (
-                  <AnimatedCounter target={c[stat.key]} suffix="" />
+                  <div
+                    className="gallery-img"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      background: 'var(--bg-surface-alt)',
+                      color: 'var(--text-dim)',
+                      fontSize: '2rem',
+                    }}
+                  >
+                    📷
+                  </div>
                 )}
+                <div className="gallery-info">
+                  <div className="gallery-category">{img.category}</div>
+                  <h4 className="gallery-title">{img.title}</h4>
+                  {img.desc && <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{img.desc}</p>}
+                </div>
               </div>
-              <EditableText tag="p" className="stat-label" value={c[stat.labelKey]} onChange={update(stat.labelKey)} editMode={editMode} />
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ===== ABOUT ===== */}
-      <section className={`about-section section-reveal ${aboutInView ? 'revealed' : ''}`} id="about" ref={aboutRef}>
-        <div className="about-grid">
-          <div className="about-image-wrapper">
-            <img src={aboutImg} alt="Universo EPT" className="about-image" loading="lazy" />
-            <div className="about-image-glow" />
+            ))}
           </div>
-          <div className="about-text">
-            <EditableText tag="h2" value={c.aboutTitle} onChange={update('aboutTitle')} editMode={editMode} />
-            <EditableText tag="p" value={c.aboutText} onChange={update('aboutText')} editMode={editMode} multiline />
-            <button className="btn btn-secondary" onClick={() => onNavigate('ai')}>
-              Probar IA
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </button>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* ===== TESTIMONIALS ===== */}
-      <section className={`testimonials-section section-reveal ${testInView ? 'revealed' : ''}`} ref={testRef}>
-        <h2 className="section-title">Lo que dicen los usuarios</h2>
-        <p className="section-subtitle">Opiniones reales de personas que usan EPT</p>
-        <div className="testimonials-grid">
-          {[
-            { textKey: 'testimonial1', authorKey: 'testimonial1Author', roleKey: 'testimonial1Role', color: 'var(--nebula-purple)' },
-            { textKey: 'testimonial2', authorKey: 'testimonial2Author', roleKey: 'testimonial2Role', color: 'var(--stellar-cyan)' },
-            { textKey: 'testimonial3', authorKey: 'testimonial3Author', roleKey: 'testimonial3Role', color: 'var(--nebula-pink)' },
-          ].map((t, i) => (
-            <div className={`glass-card testimonial-card stagger-item stagger-${i + 1}`} key={i}>
-              <div className="testimonial-quote" style={{ borderColor: t.color }}>
-                <EditableText tag="p" value={c[t.textKey]} onChange={update(t.textKey)} editMode={editMode} multiline />
-              </div>
-              <div className="testimonial-author">
-                <div className="testimonial-avatar" style={{ background: t.color }}>
-                  {c[t.authorKey]?.charAt(0) || '?'}
+      {/* ===== TEAM SECTION ===== */}
+      <section className="section-reveal revealed" id="equipo">
+        <div className="team-container">
+          <div className="team-header-info">
+            <span className="section-badge">Equipo Emprendedor</span>
+            <h2 className="team-company">TON — Águila de los Andes</h2>
+            <p className="team-school">IES San Román / José Ignacio Miranda — Juliaca</p>
+            <p className="team-advisor">Docente Asesor: <strong>Félix Vilca Choque</strong></p>
+          </div>
+
+          <div className="team-grid">
+            {visibleTeam.map((member) => (
+              <div className="team-card" key={member.id}>
+                <div className="team-avatar">
+                  {member.photo ? (
+                    <img src={member.photo} alt={member.name} style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+                  ) : (
+                    member.name.charAt(0)
+                  )}
                 </div>
                 <div>
-                  <EditableText tag="strong" value={c[t.authorKey]} onChange={update(t.authorKey)} editMode={editMode} />
-                  <EditableText tag="span" className="testimonial-role" value={c[t.roleKey]} onChange={update(t.roleKey)} editMode={editMode} />
+                  <h4 className="team-name">{member.name}</h4>
+                  <p className="team-role">{member.role}</p>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ===== CTA ===== */}
-      <section className={`cta-section section-reveal ${ctaInView ? 'revealed' : ''}`} id="cta" ref={ctaRef}>
-        <div className="cta-card">
-          <img src={surveyImg} alt="Encuestas" className="cta-image" loading="lazy" />
-          <EditableText tag="h2" value={c.ctaTitle} onChange={update('ctaTitle')} editMode={editMode} />
-          <EditableText tag="p" value={c.ctaText} onChange={update('ctaText')} editMode={editMode} multiline />
-          <button className="btn btn-primary" onClick={() => onNavigate('viewer')}>
-            Ir a Encuestas
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </button>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* ===== FOOTER ===== */}
       <footer className="footer">
         <div className="footer-inner">
-          <p>© 2026 <span>EPT</span> · Universo de Innovación</p>
-          <div className="footer-links">
-            <button onClick={() => onNavigate('builder')}>Crear Encuesta</button>
-            <button onClick={() => onNavigate('ai')}>IA</button>
-            <button onClick={() => onNavigate('results')}>Resultados</button>
+          <div className="footer-brand">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <span style={{ fontSize: '1.4rem' }}>🌿</span>
+              <span className="footer-title">INMUNOGUMMIS</span>
+            </div>
+            <p className="footer-sub">
+              Proyecto Escolar · Crea y Emprende 2026 · IES San Román (Juliaca)
+            </p>
           </div>
+
+          <div className="footer-links">
+            <button onClick={() => onNavigate('landing')}>Inicio</button>
+            <button onClick={() => onNavigateSection('producto')}>Producto</button>
+            <button onClick={() => onNavigateSection('ingredientes')}>Ingredientes</button>
+            <button onClick={() => onNavigate('surveys')}>Encuestas</button>
+            <button onClick={() => onNavigate('open')}>INMUNOGUMMIS OPEN</button>
+            <button onClick={() => onNavigate('community')}>Comunidad</button>
+          </div>
+        </div>
+
+        <div className="footer-bottom">
+          <span>© 2026 TON — Águila de los Andes. Todos los derechos reservados.</span>
+          <button className="btn-admin-link" onClick={() => onNavigate('admin')}>
+            🔐 Panel de Administración
+          </button>
         </div>
       </footer>
     </div>
